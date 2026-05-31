@@ -1,0 +1,134 @@
+@model SweetTreatsBakery.Models.UserAccount
+@{
+    ViewData["Title"] = "Customer Dashboard";
+    var orders = ViewBag.Orders as List<SweetTreatsBakery.Models.Order>;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Account details (Left Panel) -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm p-4" style="background-color: var(--bg-card); border-radius: 12px; border: 1px solid var(--border) !important;">
+                <h2 class="h4 font-weight-bold mb-4"><i class="fas fa-id-card mr-2 text-warning"></i> My Profile</h2>
+                
+                <form asp-action="Profile" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Username" />
+                    <input type="hidden" asp-for="Role" />
+                    <input type="hidden" asp-for="PasswordHash" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <div class="form-group">
+                        <label class="font-weight-600">Username</label>
+                        <input class="form-control form-control-custom bg-light" value="@Model.Username" readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FullName" class="font-weight-600">Full Name</label>
+                        <input asp-for="FullName" class="form-control form-control-custom" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="font-weight-600">Email Address</label>
+                        <input asp-for="Email" type="email" class="form-control form-control-custom" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Phone" class="font-weight-600">Phone Number</label>
+                        <input asp-for="Phone" class="form-control form-control-custom" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Address" class="font-weight-600">Delivery Address</label>
+                        <textarea asp-for="Address" rows="3" class="form-control form-control-custom"></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-block"><i class="fas fa-save mr-2"></i> Update Details</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order History (Right Panel) -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4" style="background-color: var(--bg-card); border-radius: 12px; border: 1px solid var(--border) !important;">
+                <h2 class="h4 font-weight-bold mb-4"><i class="fas fa-history mr-2 text-warning"></i> My Order History</h2>
+                
+                @if (orders == null || orders.Count == 0)
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-basket fa-3x text-muted mb-3"></i>
+                        <h3 class="h5 text-muted">You haven't placed any orders yet.</h3>
+                        <p class="small text-muted">Browse our delicious treats and place your first order!</p>
+                        <a asp-controller="Home" asp-action="Catalog" class="btn btn-gold mt-2 btn-sm">Order Treats Now</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Items Ordered</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in orders)
+                                {
+                                    <tr>
+                                        <td><strong>#@order.Id</strong></td>
+                                        <td>@order.OrderDate.ToString("MMM dd, yyyy h:mm tt")</td>
+                                        <td>
+                                            <ul class="list-unstyled mb-0 small text-muted">
+                                                @foreach (var item in order.OrderItems)
+                                                {
+                                                    <li>@item.Product.Name (x@item.Quantity)</li>
+                                                }
+                                            </ul>
+                                        </td>
+                                        <td><strong class="text-dark">$@order.TotalAmount.ToString("F2")</strong></td>
+                                        <td>
+                                            @if (order.Status == "Pending")
+                                            {
+                                                <span class="badge badge-primary p-2">Pending</span>
+                                            }
+                                            else if (order.Status == "Preparing")
+                                            {
+                                                <span class="badge badge-warning p-2">Preparing</span>
+                                            }
+                                            else if (order.Status == "Ready")
+                                            {
+                                                <span class="badge badge-success p-2">Ready</span>
+                                            }
+                                            else if (order.Status == "Completed")
+                                            {
+                                                <span class="badge badge-success p-2 bg-success text-white">Completed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-danger p-2">Cancelled</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Cart" asp-action="OrderSuccess" asp-route-id="@order.Id" class="btn btn-outline-gold btn-sm"><i class="fas fa-print mr-1"></i> Bill / Receipt</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

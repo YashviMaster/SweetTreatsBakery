@@ -1,0 +1,209 @@
+@model SweetTreatsBakery.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout Order";
+    var cart = ViewBag.Cart as List<SweetTreatsBakery.Models.CartItem>;
+    var paymentSettings = ViewBag.PaymentSettings as SweetTreatsBakery.Models.PaymentSettings;
+    var orderTotal = ViewBag.OrderTotal as decimal? ?? (cart?.Sum(i => i.Total) ?? 0m);
+}
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="font-weight-bold">Checkout Order</h1>
+        <p class="text-muted">Review your items, choose a payment method, and complete your order.</p>
+        <hr style="width: 60px; border-top: 3px solid var(--primary); margin: 15px auto;">
+    </div>
+
+    <form asp-action="Checkout" method="post" id="checkoutForm">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-lg-7 mb-4">
+                <div class="card border-0 shadow-sm p-4" style="background-color: var(--bg-card); border-radius: 12px; border: 1px solid var(--border) !important;">
+                    <h3 class="h4 font-weight-bold mb-4"><i class="fas fa-truck mr-2 text-warning"></i> Delivery Coordinates</h3>
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    
+                    <div class="form-group">
+                        <label asp-for="CustomerName" class="font-weight-600">Full Name</label>
+                        <input asp-for="CustomerName" class="form-control form-control-custom" placeholder="e.g. John Doe" />
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CustomerEmail" class="font-weight-600">Email Address</label>
+                            <input asp-for="CustomerEmail" type="email" class="form-control form-control-custom" placeholder="john.doe@example.com" />
+                            <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="CustomerPhone" class="font-weight-600">Phone Number</label>
+                            <input asp-for="CustomerPhone" class="form-control form-control-custom" placeholder="555-0199" />
+                            <span asp-validation-for="CustomerPhone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="DeliveryAddress" class="font-weight-600">Complete Delivery Address</label>
+                        <textarea asp-for="DeliveryAddress" rows="3" class="form-control form-control-custom" placeholder="Street, house number, apartment, city, state, zip code"></textarea>
+                        <span asp-validation-for="DeliveryAddress" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <h4 class="h6 font-weight-bold text-dark mb-3"><i class="fas fa-credit-card text-info mr-2"></i> Payment Method</h4>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" asp-for="PaymentMethod" value="@PaymentMethods.Upi" />
+                                <span class="payment-option-body">
+                                    <i class="fas fa-mobile-alt text-primary"></i>
+                                    <span class="payment-option-title">UPI</span>
+                                    <span class="payment-option-desc">Pay via Google Pay, PhonePe, Paytm, or any UPI app.</span>
+                                </span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" asp-for="PaymentMethod" value="@PaymentMethods.CreditDebit" />
+                                <span class="payment-option-body">
+                                    <i class="fas fa-credit-card text-success"></i>
+                                    <span class="payment-option-title">Credit / Debit Card</span>
+                                    <span class="payment-option-desc">Pay securely with Visa, Mastercard, RuPay, or Amex.</span>
+                                </span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" asp-for="PaymentMethod" value="@PaymentMethods.Cod" />
+                                <span class="payment-option-body">
+                                    <i class="fas fa-money-bill-wave text-warning"></i>
+                                    <span class="payment-option-title">Cash on Delivery (COD)</span>
+                                    <span class="payment-option-desc">Pay our delivery agent in cash upon arrival.</span>
+                                </span>
+                            </label>
+                        </div>
+                        <span asp-validation-for="PaymentMethod" class="text-danger small d-block mt-2"></span>
+
+                        <div id="paymentPanelUpi" class="payment-panel mt-3" data-method="@PaymentMethods.Upi">
+                            <div class="payment-panel-inner">
+                                <h5 class="h6 font-weight-bold mb-3"><i class="fas fa-qrcode mr-2"></i> Pay with UPI</h5>
+                                <div class="upi-pay-box mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Pay to</span>
+                                        <span class="font-weight-bold">@(paymentSettings?.MerchantName ?? "Sweet Treats Bakery")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">UPI ID</span>
+                                        <span class="font-weight-bold text-primary" id="upiIdDisplay">@(paymentSettings?.UpiId ?? "sweettreats@okaxis")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">Amount</span>
+                                        <span class="font-weight-bold">$@orderTotal.ToString("F2")</span>
+                                    </div>
+                                </div>
+                                <p class="small text-muted mb-3">Open your UPI app, send payment to the UPI ID above, then enter the transaction details below.</p>
+                                <div class="form-group">
+                                    <label asp-for="UpiApp" class="font-weight-600">UPI App Used</label>
+                                    <select asp-for="UpiApp" class="form-control form-control-custom">
+                                        <option value="">Select app...</option>
+                                        <option value="Google Pay">Google Pay</option>
+                                        <option value="PhonePe">PhonePe</option>
+                                        <option value="Paytm">Paytm</option>
+                                        <option value="BHIM">BHIM</option>
+                                        <option value="Other">Other UPI App</option>
+                                    </select>
+                                    <span asp-validation-for="UpiApp" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label asp-for="UpiTransactionId" class="font-weight-600">UPI Transaction ID</label>
+                                    <input asp-for="UpiTransactionId" class="form-control form-control-custom" placeholder="e.g. 334455667788" maxlength="22" />
+                                    <span asp-validation-for="UpiTransactionId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="paymentPanelCard" class="payment-panel mt-3" data-method="@PaymentMethods.CreditDebit">
+                            <div class="payment-panel-inner">
+                                <h5 class="h6 font-weight-bold mb-3"><i class="fas fa-lock mr-2"></i> Card Details</h5>
+                                <p class="small text-muted mb-3">Demo card: <code>4111 1111 1111 1111</code> · Expiry any future date · CVV <code>123</code></p>
+                                <div class="form-group">
+                                    <label asp-for="CardHolderName" class="font-weight-600">Name on Card</label>
+                                    <input asp-for="CardHolderName" class="form-control form-control-custom" placeholder="As printed on card" autocomplete="cc-name" />
+                                    <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="CardNumber" class="font-weight-600">Card Number</label>
+                                    <input asp-for="CardNumber" class="form-control form-control-custom" placeholder="4111 1111 1111 1111" inputmode="numeric" autocomplete="cc-number" maxlength="19" />
+                                    <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                                </div>
+                                <div class="form-row">
+                                    <div class="col-md-6 form-group">
+                                        <label asp-for="CardExpiry" class="font-weight-600">Expiry (MM/YY)</label>
+                                        <input asp-for="CardExpiry" class="form-control form-control-custom" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp" maxlength="5" />
+                                        <span asp-validation-for="CardExpiry" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label asp-for="CardCvv" class="font-weight-600">CVV</label>
+                                        <input asp-for="CardCvv" class="form-control form-control-custom" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4" />
+                                        <span asp-validation-for="CardCvv" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="paymentPanelCod" class="payment-panel mt-3" data-method="@PaymentMethods.Cod">
+                            <div class="payment-panel-inner">
+                                <h5 class="h6 font-weight-bold mb-2"><i class="fas fa-hand-holding-usd mr-2"></i> Cash on Delivery</h5>
+                                <p class="small text-muted mb-0">No payment is needed now. Please keep <strong>$@orderTotal.ToString("F2")</strong> ready in cash when our delivery agent arrives.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="cart-totals-card">
+                    <h3 class="h5 font-weight-bold mb-4 border-bottom pb-2">Order Summary</h3>
+                    
+                    <ul class="list-unstyled mb-4">
+                        @if (cart != null)
+                        {
+                            foreach (var item in cart)
+                            {
+                                <li class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="@item.ImageUrl" class="cart-item-thumbnail mr-3" style="width: 50px; height: 50px;" alt="@item.ProductName" />
+                                        <div>
+                                            <span class="font-weight-bold d-block text-dark" style="font-size: 0.9rem;">@item.ProductName</span>
+                                            <span class="text-muted small">Qty: @item.Quantity</span>
+                                        </div>
+                                    </div>
+                                    <span class="font-weight-bold">$@item.Total.ToString("F2")</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    @if (cart != null)
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span>$@cart.Sum(i => i.Total).ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Estimated Tax</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4 border-top pt-3 font-weight-bold">
+                            <span class="text-dark">Grand Total</span>
+                            <span class="text-dark" style="font-size: 1.3rem;">$@orderTotal.ToString("F2")</span>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-gold btn-block py-2" id="checkoutSubmitBtn">
+                        <i class="fas fa-shopping-basket mr-2"></i> <span id="checkoutSubmitText">Place Order</span>
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-block mt-2">Back to Cart</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

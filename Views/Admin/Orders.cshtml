@@ -1,0 +1,98 @@
+@model IEnumerable<SweetTreatsBakery.Models.Order>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Customer Orders";
+    var currentFilter = ViewData["CurrentFilter"] as string;
+}
+
+<div class="admin-header">
+    <div class="admin-title">
+        <h1>Customer Orders</h1>
+        <p class="text-muted">Process pending orders, update delivery progress, or view receipts.</p>
+    </div>
+</div>
+
+<!-- Filter Tabs Toolbar -->
+<div class="mb-4">
+    <div class="btn-group flex-wrap">
+        <a asp-action="Orders" class="btn btn-sm @(string.IsNullOrEmpty(currentFilter) ? "btn-dark text-white" : "btn-outline-dark")">All Orders</a>
+        <a asp-action="Orders" asp-route-statusFilter="Pending" class="btn btn-sm @(currentFilter == "Pending" ? "btn-primary text-white" : "btn-outline-primary")">Pending</a>
+        <a asp-action="Orders" asp-route-statusFilter="Preparing" class="btn btn-sm @(currentFilter == "Preparing" ? "btn-warning" : "btn-outline-warning")">Preparing</a>
+        <a asp-action="Orders" asp-route-statusFilter="Ready" class="btn btn-sm @(currentFilter == "Ready" ? "btn-success text-white" : "btn-outline-success")">Ready for Pickup</a>
+        <a asp-action="Orders" asp-route-statusFilter="Completed" class="btn btn-sm @(currentFilter == "Completed" ? "btn-success text-white bg-success" : "btn-outline-success")">Completed</a>
+        <a asp-action="Orders" asp-route-statusFilter="Cancelled" class="btn btn-sm @(currentFilter == "Cancelled" ? "btn-danger text-white" : "btn-outline-danger")">Cancelled</a>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h2>Orders Listing</h2>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-receipt fa-2x mb-2"></i>
+                <p class="m-0">No orders found matching this filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table m-0">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer Name</th>
+                            <th>Date / Time</th>
+                            <th>Delivery Address</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.Id</strong></td>
+                                <td>
+                                    <strong>@order.CustomerName</strong>
+                                    <span class="text-muted d-block small">@order.CustomerEmail | @order.CustomerPhone</span>
+                                </td>
+                                <td>@order.OrderDate.ToString("MMM dd, yyyy h:mm tt")</td>
+                                <td><span class="small text-muted">@order.DeliveryAddress</span></td>
+                                <td><strong>$@order.TotalAmount.ToString("F2")</strong></td>
+                                <td>
+                                    @if (order.Status == "Pending")
+                                    {
+                                        <span class="status-badge status-pending">Pending</span>
+                                    }
+                                    else if (order.Status == "Preparing")
+                                    {
+                                        <span class="status-badge status-preparing">Preparing</span>
+                                    }
+                                    else if (order.Status == "Ready")
+                                    {
+                                        <span class="status-badge status-ready">Ready</span>
+                                    }
+                                    else if (order.Status == "Completed")
+                                    {
+                                        <span class="status-badge status-completed">Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-cancelled">Cancelled</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="OrderDetail" asp-route-id="@order.Id" class="btn btn-sm btn-gold"><i class="fas fa-cog mr-1"></i> Manage</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

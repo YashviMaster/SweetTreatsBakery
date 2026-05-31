@@ -1,0 +1,76 @@
+@model IEnumerable<SweetTreatsBakery.Models.ContactMessage>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customer Inquiries";
+}
+
+<div class="admin-header">
+    <div class="admin-title">
+        <h1>Customer Inquiries</h1>
+        <p class="text-muted">Read and respond to support, catering, and custom order inquiries.</p>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h2>Inquiries Log</h2>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-comments fa-2x mb-2"></i>
+                <p class="m-0">No inquiries received yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table m-0">
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Subject</th>
+                            <th>Date Received</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var msg in Model)
+                        {
+                            <tr style="@(!msg.IsRead ? "background-color: #fdfaf3; font-weight: 600;" : "")">
+                                <td>
+                                    <strong>@msg.SenderName</strong>
+                                    <span class="text-muted d-block small">@msg.SenderEmail</span>
+                                </td>
+                                <td>@msg.Subject</td>
+                                <td>@msg.SubmittedDate.ToString("MMM dd, yyyy h:mm tt")</td>
+                                <td>
+                                    @if (!msg.IsRead)
+                                    {
+                                        <span class="badge badge-warning px-2 py-1">New / Unread</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-light px-2 py-1 border text-muted">Read</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a asp-action="MessageDetail" asp-route-id="@msg.Id" class="btn btn-sm btn-gold mr-2"><i class="fas fa-envelope-open mr-1"></i> Read</a>
+                                        
+                                        <form asp-action="DeleteMessage" asp-route-id="@msg.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this message?');" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt"></i> Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

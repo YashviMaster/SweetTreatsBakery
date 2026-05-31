@@ -1,0 +1,115 @@
+@model IEnumerable<SweetTreatsBakery.Models.Product>
+@{
+    ViewData["Title"] = "Our Sweet Bakery Menu";
+    var categories = ViewBag.Categories as List<string>;
+    var currentCategory = ViewData["CurrentCategory"] as string;
+    var searchString = ViewData["SearchString"] as string;
+}
+
+<div class="container my-4">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="font-weight-bold">Our Sweet Bakery Menu</h1>
+        <p class="text-muted">Freshly baked, beautifully presented, and ready for you</p>
+        <hr style="width: 60px; border-top: 3px solid var(--primary); margin: 15px auto;">
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="row align-items-center mb-4 no-print">
+        <!-- Category Filters -->
+        <div class="col-lg-8 col-md-12 mb-3 mb-lg-0">
+            <div class="category-filters">
+                <a asp-action="Catalog" asp-route-searchString="@searchString" 
+                   class="filter-btn @(string.IsNullOrEmpty(currentCategory) ? "active" : "")">
+                    All Treats
+                </a>
+                @if (categories != null)
+                {
+                    foreach (var cat in categories)
+                    {
+                        <a asp-action="Catalog" asp-route-category="@cat" asp-route-searchString="@searchString"
+                           class="filter-btn @(currentCategory == cat ? "active" : "")">
+                            @cat
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+        <!-- Search Form -->
+        <div class="col-lg-4 col-md-12">
+            <form asp-action="Catalog" method="get" class="form-inline justify-content-lg-end">
+                <input type="hidden" name="category" value="@currentCategory" />
+                <div class="input-group w-100">
+                    <input type="text" name="searchString" value="@searchString" class="form-control form-control-custom" placeholder="Search delicious treats..." aria-label="Search" />
+                    <div class="input-group-append">
+                        <button class="btn btn-gold px-3" type="submit" style="border-radius: 0 8px 8px 0; margin-top: 0; padding: 12px 20px;"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(searchString) || !string.IsNullOrEmpty(currentCategory))
+    {
+        <div class="mb-4 no-print">
+            <span class="text-muted">Filtered by:</span>
+            @if (!string.IsNullOrEmpty(currentCategory))
+            {
+                <span class="badge badge-secondary p-2 mr-2">Category: @currentCategory</span>
+            }
+            @if (!string.IsNullOrEmpty(searchString))
+            {
+                <span class="badge badge-secondary p-2 mr-2">Keyword: "@searchString"</span>
+            }
+            <a asp-action="Catalog" class="text-danger ml-2 font-weight-bold"><i class="fas fa-times-circle"></i> Clear Filters</a>
+        </div>
+    }
+
+    <!-- Products Grid -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-search-minus fa-3x text-muted mb-3"></i>
+            <h3 class="text-muted">No baked goods found matching your criteria.</h3>
+            <p>Try clearing filters or looking for something else!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="product-card">
+                        <span class="product-category-tag">@item.Category</span>
+                        <div class="product-image-wrapper">
+                            <img src="@item.ImageUrl" alt="@item.Name" />
+                        </div>
+                        <div class="product-card-body">
+                            <h3 class="product-title text-dark">@item.Name</h3>
+                            <p class="product-desc">@item.Description</p>
+                            <div class="product-card-footer">
+                                <span class="product-price">$@item.Price.ToString("F2")</span>
+                                <div class="actions d-flex gap-2">
+                                    <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-gold btn-sm py-1 px-3 mr-2">Info</a>
+                                    @if (item.StockQuantity > 0)
+                                    {
+                                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                            <input type="hidden" name="productId" value="@item.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-dark-choco btn-sm py-1 px-3"><i class="fas fa-cart-plus"></i> Add</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="out-of-stock-badge">Sold Out</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

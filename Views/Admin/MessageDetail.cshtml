@@ -1,0 +1,50 @@
+@model SweetTreatsBakery.Models.ContactMessage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Inquiry Detail - #" + Model.Id;
+}
+
+<div class="admin-header">
+    <div class="admin-title">
+        <h1>Read Inquiry</h1>
+        <p class="text-muted">Inquiry received on @Model.SubmittedDate.ToString("MM/dd/yyyy h:mm tt")</p>
+    </div>
+    <div>
+        <a asp-action="Messages" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-2"></i> Back to Inquiries</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header d-flex justify-content-between align-items-center">
+                <h2>Subject: "@Model.Subject"</h2>
+                <form asp-action="DeleteMessage" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this message?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash-alt mr-1"></i> Delete Message</button>
+                </form>
+            </div>
+            <div class="admin-card-body">
+                <div class="p-3 bg-light rounded border mb-4">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2 mb-sm-0">
+                            <span class="text-muted small d-block">Sender Name:</span>
+                            <strong>@Model.SenderName</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Sender Email:</span>
+                            <a href="mailto:@Model.SenderEmail" class="font-weight-bold">@Model.SenderEmail</a>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="h6 font-weight-bold text-uppercase text-muted mb-2">Message Body:</h3>
+                <div class="p-4 bg-white border rounded mb-3" style="font-size: 1.05rem; white-space: pre-wrap; line-height: 1.7; border-color: var(--admin-border) !important;">@Model.Message</div>
+                
+                <div class="text-right">
+                    <a href="mailto:@Model.SenderEmail?subject=RE: @Uri.EscapeDataString(Model.Subject)" class="btn btn-gold"><i class="fas fa-reply mr-2"></i> Reply via Email</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,161 @@
+@model SweetTreatsBakery.Models.Order
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Order Details - #" + Model.Id;
+}
+
+<!-- Header Toolbar (Hidden during print) -->
+<div class="admin-header no-print">
+    <div class="admin-title">
+        <h1>Order #@Model.Id</h1>
+        <p class="text-muted">Review items, update order status, and print packaging receipts.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-gold mr-2"><i class="fas fa-print mr-2"></i> Print Bill / Invoice</button>
+        <a asp-action="Orders" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-2"></i> Back to Orders</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Items & Selections (Left Column) -->
+    <div class="col-lg-8 mb-4">
+        <!-- Print Header (Only visible when printing) -->
+        <div class="d-none d-print-block text-center mb-4">
+            <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; text-transform: uppercase;">Sweet Treats Bakery</h2>
+            <p class="text-muted small">Store Order Receipt | Tel: +1 (555) 012-3456</p>
+            <hr style="border-top: 2px dashed #000;">
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2>Items Ordered</h2>
+            </div>
+            <div class="admin-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table admin-table m-0">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th class="text-center">Unit Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Product.Name</strong>
+                                        <span class="text-muted d-block small d-print-none">ID: #@item.ProductId</span>
+                                    </td>
+                                    <td><span class="badge badge-light">@item.Product.Category</span></td>
+                                    <td class="text-center">$@item.UnitPrice.ToString("F2")</td>
+                                    <td class="text-center">x@item.Quantity</td>
+                                    <td class="text-right font-weight-bold">$@((item.UnitPrice * item.Quantity).ToString("F2"))</td>
+                                </tr>
+                            }
+                            <tr class="bg-light">
+                                <td colspan="3"></td>
+                                <td class="text-right"><strong>Subtotal:</strong></td>
+                                <td class="text-right"><strong>$@Model.TotalAmount.ToString("F2")</strong></td>
+                            </tr>
+                            <tr class="bg-light border-top border-dark" style="font-size: 1.1rem;">
+                                <td colspan="3"></td>
+                                <td class="text-right"><strong>Grand Total:</strong></td>
+                                <td class="text-right text-dark"><strong>$@Model.TotalAmount.ToString("F2")</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print Footer (Only visible when printing) -->
+        <div class="d-none d-print-block text-center mt-5 pt-3 border-top border-dashed">
+            <p class="mb-1"><strong>Payment Method:</strong> @PaymentMethods.GetDisplayName(Model.PaymentMethod)</p>
+            <p class="mb-1"><strong>Payment Status:</strong> @PaymentStatuses.GetDisplayName(Model.PaymentStatus)</p>
+            @if (!string.IsNullOrWhiteSpace(Model.PaymentReference))
+            {
+                <p class="mb-1"><strong>Reference:</strong> @Model.PaymentReference</p>
+            }
+            <p>Thank you for shopping with Sweet Treats Bakery!</p>
+        </div>
+    </div>
+
+    <!-- Sidebar Info and Control panels (Right Column) -->
+    <div class="col-lg-4">
+        <!-- Status management panel (Hidden during print) -->
+        <div class="admin-card no-print">
+            <div class="admin-card-header">
+                <h2>Manage Order Status</h2>
+            </div>
+            <div class="admin-card-body">
+                <form asp-action="UpdateOrderStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    
+                    <div class="admin-form-group">
+                        <label for="statusSelect">Current Status</label>
+                        <select id="statusSelect" name="status" class="admin-form-control mb-3">
+                            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                            <option value="Preparing" selected="@(Model.Status == "Preparing")">Preparing</option>
+                            <option value="Ready" selected="@(Model.Status == "Ready")">Ready for Delivery/Pickup</option>
+                            <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+                            <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-block"><i class="fas fa-sync-alt mr-2"></i> Update Status</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customer details card -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2>Customer & Delivery</h2>
+            </div>
+            <div class="admin-card-body">
+                <ul class="info-list">
+                    <li>
+                        <span class="label">Customer:</span>
+                        <span>@Model.CustomerName</span>
+                    </li>
+                    <li>
+                        <span class="label">Email:</span>
+                        <span>@Model.CustomerEmail</span>
+                    </li>
+                    <li>
+                        <span class="label">Phone:</span>
+                        <span>@Model.CustomerPhone</span>
+                    </li>
+                    <li>
+                        <span class="label">Order Date:</span>
+                        <span>@Model.OrderDate.ToString("MM/dd/yyyy h:mm tt")</span>
+                    </li>
+                    <li>
+                        <span class="label">Payment:</span>
+                        <span>@PaymentMethods.GetDisplayName(Model.PaymentMethod)</span>
+                    </li>
+                    <li>
+                        <span class="label">Payment Status:</span>
+                        <span>@PaymentStatuses.GetDisplayName(Model.PaymentStatus)</span>
+                    </li>
+                    @if (!string.IsNullOrWhiteSpace(Model.PaymentReference))
+                    {
+                        <li>
+                            <span class="label">Reference:</span>
+                            <span class="small">@Model.PaymentReference</span>
+                        </li>
+                    }
+                    <li style="flex-direction: column; align-items: flex-start; border-bottom: none;">
+                        <span class="label mb-1">Delivery Address:</span>
+                        <span class="text-muted small">@Model.DeliveryAddress</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

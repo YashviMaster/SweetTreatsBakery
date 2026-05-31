@@ -1,0 +1,72 @@
+@model SweetTreatsBakery.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Customer Registration";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4" style="background-color: var(--bg-card); border-radius: 12px; border: 1px solid var(--border) !important;">
+                <div class="text-center mb-4">
+                    <h1 class="h3 font-weight-bold"><i class="fas fa-user-plus text-warning mr-2"></i> Create Customer Account</h1>
+                    <p class="text-muted small">Sign up to place orders, check out faster, and track your purchase history.</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Username" class="font-weight-600">Username</label>
+                        <input asp-for="Username" class="form-control form-control-custom" placeholder="Choose a login username" />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FullName" class="font-weight-600">Full Name</label>
+                        <input asp-for="FullName" class="form-control form-control-custom" placeholder="e.g. John Doe" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Email" class="font-weight-600">Email Address</label>
+                            <input asp-for="Email" type="email" class="form-control form-control-custom" placeholder="e.g. john@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Phone" class="font-weight-600">Phone Number</label>
+                            <input asp-for="Phone" class="form-control form-control-custom" placeholder="e.g. 555-0199" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Address" class="font-weight-600">Delivery Address</label>
+                        <textarea asp-for="Address" rows="2" class="form-control form-control-custom" placeholder="Full street address, apartment number, city, and zip code"></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="Password" class="font-weight-600">Password</label>
+                            <input asp-for="Password" type="password" class="form-control form-control-custom" placeholder="At least 6 characters" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="ConfirmPassword" class="font-weight-600">Confirm Password</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control form-control-custom" placeholder="Re-type password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-block mt-3"><i class="fas fa-user-check mr-2"></i> Register Account</button>
+                </form>
+
+                <div class="text-center mt-3 small">
+                    <span class="text-muted">Already have an account?</span> <a asp-action="Login" class="font-weight-bold">Log in instead</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

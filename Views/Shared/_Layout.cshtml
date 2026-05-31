@@ -1,0 +1,146 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using SweetTreatsBakery.Helpers
+@using SweetTreatsBakery.Models
+@{
+    var cart = HttpContextAccessor.HttpContext.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
+    var cartCount = cart.Sum(i => i.Quantity);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sweet Treats Bakery</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="no-print">
+        <nav class="navbar navbar-expand-lg navbar-custom navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-birthday-cake"></i> Sweet <span>Treats</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarContent" 
+                        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav mr-auto">
+                        <li class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="fas fa-home mr-1"></i> Home</a>
+                        </li>
+                        <li class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Catalog" ? "active" : "")">
+                            <a class="nav-link" asp-controller="Home" asp-action="Catalog"><i class="fas fa-cookie mr-1"></i> Menu Catalog</a>
+                        </li>
+                        <li class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Contact" ? "active" : "")">
+                            <a class="nav-link" asp-controller="Home" asp-action="Contact"><i class="fas fa-envelope mr-1"></i> Contact Us</a>
+                        </li>
+                    </ul>
+                    
+                    <ul class="navbar-nav ml-auto align-items-center">
+                        <li class="nav-item mr-3 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Cart" ? "active" : "")">
+                            <a class="nav-link cart-badge-container" asp-controller="Cart" asp-action="Index">
+                                <i class="fas fa-shopping-basket fa-lg"></i>
+                                @if (cartCount > 0)
+                                {
+                                    <span class="cart-badge">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                            {
+                                <li class="nav-item mr-2">
+                                    <a class="nav-link btn btn-outline-gold py-1 px-3 text-white" asp-controller="Admin" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt mr-1"></i> Admin Panel
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item mr-2 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Profile" ? "active" : "")">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Profile">
+                                        <i class="fas fa-user-circle mr-1"></i> Hello, @(User.FindFirst("FullName")?.Value ?? User.Identity.Name)
+                                    </a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link text-muted" asp-controller="Account" asp-action="Logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item mr-2 @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Login" ? "active" : "")">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login"><i class="fas fa-sign-in-alt mr-1"></i> Login</a>
+                            </li>
+                            <li class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Register" ? "active" : "")">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register"><i class="fas fa-user-plus mr-1"></i> Register</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container my-4">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show alert-gold no-print" role="alert">
+                <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show no-print" role="alert">
+                <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <main role="main" class="pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-custom no-print">
+        <div class="container text-md-left text-center">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="brand-font"><i class="fas fa-birthday-cake mr-2"></i>Sweet Treats</h5>
+                    <p>Crafting delicious artisan breads, pastries, custom cakes, and cookies fresh daily. Experience pure happiness in every single bite.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5>Hours of Joy</h5>
+                    <p class="mb-1">Monday - Friday: 7:00 AM - 7:00 PM</p>
+                    <p class="mb-1">Saturday: 8:00 AM - 6:00 PM</p>
+                    <p>Sunday: Closed</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Find Our Store</h5>
+                    <p class="mb-1"><i class="fas fa-map-marker-alt mr-2 text-primary"></i> 123 Flour Way, Sweet Town</p>
+                    <p class="mb-1"><i class="fas fa-phone-alt mr-2 text-primary"></i> +1 (555) 012-3456</p>
+                    <p><i class="fas fa-envelope mr-2 text-primary"></i> hello@sweettreats.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom text-center">
+                <p class="m-0">&copy; @DateTime.Now.Year - Sweet Treats Bakery. All Rights Reserved. Made for Visual Studio 2019.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,115 @@
+@model IEnumerable<SweetTreatsBakery.Models.Product>
+@{
+    ViewData["Title"] = "Artisan Bakery & Pastry Shop";
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1>Handcrafted Daily with Love</h1>
+        <p>Welcome to Sweet Treats, where traditional baking techniques meet premium organic ingredients to create unforgettable cakes, bread, and pastries.</p>
+        <a asp-action="Catalog" class="btn btn-gold btn-lg"><i class="fas fa-cookie-bite mr-2"></i> Explore Our Menu</a>
+    </div>
+</section>
+
+<!-- Categories List -->
+<section class="container my-5">
+    <div class="text-center mb-5">
+        <span class="text-uppercase text-muted font-weight-bold" style="letter-spacing: 2px;">Baked Fresh</span>
+        <h2 class="mt-1 font-weight-bold">Browse by Category</h2>
+        <hr style="width: 60px; border-top: 3px solid var(--primary); margin: 15px auto;">
+    </div>
+    
+    <div class="row">
+        <!-- Cakes -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <a asp-action="Catalog" asp-route-category="Cakes" class="text-decoration-none">
+                <div class="card border-0 text-center shadow-sm h-100 py-4" style="background-color: #faf7f2; border-radius: 12px; transition: var(--transition);">
+                    <div class="text-primary mb-3" style="font-size: 2.5rem; color: var(--bg-medium) !important;">
+                        <i class="fas fa-birthday-cake"></i>
+                    </div>
+                    <h4 class="h5 font-weight-bold text-dark">Signature Cakes</h4>
+                    <p class="text-muted small px-3 mb-0">Decadent multi-layered custom cakes for every celebration.</p>
+                </div>
+            </a>
+        </div>
+        <!-- Pastries -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <a asp-action="Catalog" asp-route-category="Pastries" class="text-decoration-none">
+                <div class="card border-0 text-center shadow-sm h-100 py-4" style="background-color: #faf7f2; border-radius: 12px; transition: var(--transition);">
+                    <div class="text-primary mb-3" style="font-size: 2.5rem; color: var(--bg-medium) !important;">
+                        <i class="fas fa-croissant">🥐</i>
+                    </div>
+                    <h4 class="h5 font-weight-bold text-dark">Flaky Pastries</h4>
+                    <p class="text-muted small px-3 mb-0">Butter-rich croissants, tarts, and rolls baked daily.</p>
+                </div>
+            </a>
+        </div>
+        <!-- Breads -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <a asp-action="Catalog" asp-route-category="Breads" class="text-decoration-none">
+                <div class="card border-0 text-center shadow-sm h-100 py-4" style="background-color: #faf7f2; border-radius: 12px; transition: var(--transition);">
+                    <div class="text-primary mb-3" style="font-size: 2.5rem; color: var(--bg-medium) !important;">
+                        <i class="fas fa-bread-slice"></i>
+                    </div>
+                    <h4 class="h5 font-weight-bold text-dark">Artisan Breads</h4>
+                    <p class="text-muted small px-3 mb-0">Naturally leavened sourdough, baguettes, and multigrains.</p>
+                </div>
+            </a>
+        </div>
+        <!-- Cookies -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <a asp-action="Catalog" asp-route-category="Cookies" class="text-decoration-none">
+                <div class="card border-0 text-center shadow-sm h-100 py-4" style="background-color: #faf7f2; border-radius: 12px; transition: var(--transition);">
+                    <div class="text-primary mb-3" style="font-size: 2.5rem; color: var(--bg-medium) !important;">
+                        <i class="fas fa-cookie"></i>
+                    </div>
+                    <h4 class="h5 font-weight-bold text-dark">Chewy Cookies</h4>
+                    <p class="text-muted small px-3 mb-0">Indulgent gourmet cookies packed with premium ingredients.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="container my-5 py-3">
+    <div class="text-center mb-5">
+        <span class="text-uppercase text-muted font-weight-bold" style="letter-spacing: 2px;">Chef's Recommendation</span>
+        <h2 class="mt-1 font-weight-bold">Today's Featured Treats</h2>
+        <hr style="width: 60px; border-top: 3px solid var(--primary); margin: 15px auto;">
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="product-card">
+                    <span class="product-category-tag">@item.Category</span>
+                    <div class="product-image-wrapper">
+                        <img src="@item.ImageUrl" alt="@item.Name" />
+                    </div>
+                    <div class="product-card-body">
+                        <h3 class="product-title text-dark">@item.Name</h3>
+                        <p class="product-desc">@item.Description</p>
+                        <div class="product-card-footer">
+                            <span class="product-price">$@item.Price.ToString("F2")</span>
+                            <div class="actions">
+                                <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-gold btn-sm py-1 px-3">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Values / About Us Promo -->
+<section class="my-5 py-5" style="background-color: var(--bg-medium); color: #fff;">
+    <div class="container text-center py-4">
+        <h2 class="font-italic text-white mb-4">"Pure ingredients, simple baking techniques, baked with ultimate passion."</h2>
+        <p class="mx-auto mb-4" style="max-width: 700px; color: rgba(255,255,255,0.85); font-size: 1.1rem;">We refuse to use artificial preservatives, cheap shortenings, or synthetic colors. We import our butter from Normandy, flour from traditional mills, and vanilla beans from Madagascar to ensure that every treat is a masterpiece.</p>
+        <i class="fas fa-seedling fa-2x text-warning"></i>
+    </div>
+</section>

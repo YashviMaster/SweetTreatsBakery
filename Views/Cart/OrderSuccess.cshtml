@@ -1,0 +1,112 @@
+@model SweetTreatsBakery.Models.Order
+@{
+    ViewData["Title"] = "Order Success - Receipt";
+}
+
+<div class="container my-5">
+    <!-- Success Banner (Hidden during Printing) -->
+    <div class="text-center mb-5 no-print">
+        <div class="text-success mb-4" style="font-size: 4rem;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1 class="font-weight-bold">Order Placed Successfully!</h1>
+        <p class="lead text-muted my-2">Thank you for baking with us! Your order #@Model.Id has been recorded.</p>
+        @if (TempData["PaymentMessage"] != null)
+        {
+            <div class="alert alert-success d-inline-block px-4 py-2 mt-2">
+                <i class="fas fa-check mr-2"></i> @TempData["PaymentMessage"]
+            </div>
+        }
+        <p class="text-muted">A copy of this bill has been recorded under your profile. You can print this page as a retail receipt.</p>
+        
+        <div class="d-flex justify-content-center gap-3 mt-4">
+            <button onclick="window.print()" class="btn btn-gold px-4 mr-2"><i class="fas fa-print mr-2"></i> Print Bill / Invoice</button>
+            
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-dark-choco px-4 mr-2">Track Order</a>
+            }
+            <a asp-controller="Home" asp-action="Catalog" class="btn btn-outline-gold px-4">Continue Shopping</a>
+        </div>
+    </div>
+
+    <!-- Printable Bill / Invoice Wrapper -->
+    <div class="print-bill-container p-4 bg-white border rounded shadow-sm mx-auto" style="max-width: 650px; border-color: var(--border) !important;">
+        <!-- Invoice Title (For print) -->
+        <h2 class="invoice-title font-weight-bold mb-1">Sweet Treats Bakery</h2>
+        <div class="invoice-subtitle text-muted mb-4 text-center">
+            123 Flour Way, Sweet Town | Tel: +1 (555) 012-3456 | hello@sweettreats.com
+        </div>
+
+        <!-- Metadata -->
+        <div class="row invoice-metadata mb-4">
+            <div class="col-sm-6 mb-3 mb-sm-0">
+                <h3 class="h6 font-weight-bold text-uppercase text-muted mb-2">Order Information:</h3>
+                <ul class="list-unstyled mb-0 text-muted">
+                    <li><strong>Order ID:</strong> #@Model.Id</li>
+                    <li><strong>Order Date:</strong> @Model.OrderDate.ToString("MMM dd, yyyy h:mm tt")</li>
+                    <li><strong>Order Status:</strong> <span class="font-weight-bold">@Model.Status</span></li>
+                </ul>
+            </div>
+            <div class="col-sm-6">
+                <h3 class="h6 font-weight-bold text-uppercase text-muted mb-2">Deliver To:</h3>
+                <ul class="list-unstyled mb-0 text-muted">
+                    <li><strong>Name:</strong> @Model.CustomerName</li>
+                    <li><strong>Phone:</strong> @Model.CustomerPhone</li>
+                    <li><strong>Email:</strong> @Model.CustomerEmail</li>
+                    <li><strong>Address:</strong> @Model.DeliveryAddress</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Invoice Table -->
+        <table class="table table-borderless invoice-table mb-4">
+            <thead>
+                <tr>
+                    <th style="border-bottom: 2px solid #000; padding: 8px 0;">Item Name</th>
+                    <th style="border-bottom: 2px solid #000; padding: 8px 0; text-align: center;">Unit Price</th>
+                    <th style="border-bottom: 2px solid #000; padding: 8px 0; text-align: center;">Qty</th>
+                    <th style="border-bottom: 2px solid #000; padding: 8px 0; text-align: right;">Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td style="padding: 10px 0; border-bottom: 1px dashed #ddd;"><strong>@item.Product.Name</strong></td>
+                        <td style="padding: 10px 0; border-bottom: 1px dashed #ddd; text-align: center;">$@item.UnitPrice.ToString("F2")</td>
+                        <td style="padding: 10px 0; border-bottom: 1px dashed #ddd; text-align: center;">x@item.Quantity</td>
+                        <td style="padding: 10px 0; border-bottom: 1px dashed #ddd; text-align: right; font-weight: bold;">$@((item.UnitPrice * item.Quantity).ToString("F2"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Invoice Totals -->
+        <div class="row justify-content-end mb-4">
+            <div class="col-md-5 col-sm-6 text-right">
+                <div class="invoice-totals py-2 border-top border-dark" style="font-size: 1.15rem;">
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span>$@Model.TotalAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between font-weight-bold mt-1 text-dark" style="font-size: 1.25rem;">
+                        <span>Grand Total:</span>
+                        <span>$@Model.TotalAmount.ToString("F2")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Footer (For print) -->
+        <div class="invoice-footer text-center text-muted small mt-5 pt-3 border-top border-dashed">
+            <p class="mb-1"><strong>Payment Mode:</strong> @PaymentMethods.GetDisplayName(Model.PaymentMethod)</p>
+            <p class="mb-1"><strong>Payment Status:</strong> @PaymentStatuses.GetDisplayName(Model.PaymentStatus)</p>
+            @if (!string.IsNullOrWhiteSpace(Model.PaymentReference))
+            {
+                <p class="mb-1"><strong>Reference:</strong> @Model.PaymentReference</p>
+            }
+            <p class="mb-0">Thank you for supporting Sweet Treats Bakery! We hope to serve you again soon.</p>
+        </div>
+    </div>
+</div>

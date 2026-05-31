@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Message Sent";
+}
+
+<div class="container my-5 text-center">
+    <div class="card border-0 shadow-sm py-5 px-4 mx-auto" style="max-width: 600px; border-radius: 12px; background-color: var(--bg-card); border: 1px solid var(--border) !important;">
+        <div class="text-success mb-4" style="font-size: 4rem;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1 class="font-weight-bold">Thank You!</h1>
+        <p class="lead text-muted my-3">Your message has been successfully received by our baking staff.</p>
+        <p class="text-muted mb-4">We will review your inquiry and get back to you at the email address provided within 24 hours.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-action="Index" class="btn btn-outline-gold px-4 mr-2">Back Home</a>
+            <a asp-action="Catalog" class="btn btn-gold px-4">See Menu</a>
+        </div>
+    </div>
+</div>

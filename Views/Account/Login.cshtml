@@ -1,0 +1,55 @@
+@model SweetTreatsBakery.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Account Log In";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm p-4" style="background-color: var(--bg-card); border-radius: 12px; border: 1px solid var(--border) !important;">
+                <div class="text-center mb-4">
+                    <h1 class="h3 font-weight-bold"><i class="fas fa-key text-warning mr-2"></i> Log In</h1>
+                    <p class="text-muted small">Log in to track orders, manage staff, or edit inventory.</p>
+                </div>
+
+                <form asp-action="Login" method="post" asp-route-returnUrl="@ViewData["ReturnUrl"]">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Username" class="font-weight-600">Username</label>
+                        <input asp-for="Username" class="form-control form-control-custom" placeholder="Enter username" />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="font-weight-600">Password</label>
+                        <input asp-for="Password" class="form-control form-control-custom" placeholder="Enter password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group form-check mb-4">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label text-muted small">Remember me on this browser</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-block"><i class="fas fa-sign-in-alt mr-2"></i> Sign In</button>
+                </form>
+
+                <div class="text-center mt-3 small">
+                    <span class="text-muted">Don't have a customer account?</span> <a asp-action="Register" class="font-weight-bold">Register here</a>
+                </div>
+            </div>
+
+            <!-- Testing Guide Box -->
+            <div class="card bg-light border-0 p-3 mt-4" style="border-radius: 12px;">
+                <h4 class="h6 font-weight-bold text-dark mb-2"><i class="fas fa-vial text-info mr-2"></i> Quick Testing Logins</h4>
+                <div class="small text-muted">
+                    <p class="mb-1"><strong>Admin Account</strong>: <code>admin</code> / <code>Admin123!</code></p>
+                    <p class="mb-1"><strong>Staff Account</strong>: <code>staff</code> / <code>Staff123!</code></p>
+                    <p class="mb-0"><strong>Customer Account</strong>: <code>customer</code> / <code>Customer123!</code></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

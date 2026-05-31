@@ -1,0 +1,98 @@
+@model IEnumerable<SweetTreatsBakery.Models.CartItem>
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="font-weight-bold"><i class="fas fa-shopping-basket text-warning mr-2"></i> Your Shopping Cart</h1>
+        <hr style="width: 60px; border-top: 3px solid var(--primary); margin: 15px auto;">
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+            <h2 class="h5 text-muted">Your cart is currently empty!</h2>
+            <p class="small text-muted mb-4">Add some of our freshly baked treats to your cart to get started.</p>
+            <a asp-controller="Home" asp-action="Catalog" class="btn btn-gold">Explore Bakery Menu</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <!-- Items Table -->
+            <div class="col-lg-8 mb-4">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Details</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="@item.ImageUrl" class="cart-item-thumbnail" alt="@item.ProductName" />
+                                    </td>
+                                    <td>
+                                        <h5 class="h6 font-weight-bold text-dark mb-0">@item.ProductName</h5>
+                                        <span class="text-muted small">ID: #@item.ProductId</span>
+                                    </td>
+                                    <td>$@item.Price.ToString("F2")</td>
+                                    <td>
+                                        <form asp-action="UpdateQuantity" method="post" class="form-inline">
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <div class="quantity-selector">
+                                                <button type="submit" name="quantity" value="@(item.Quantity - 1)" class="btn btn-sm btn-link text-dark px-2"><i class="fas fa-minus"></i></button>
+                                                <input type="number" name="quantity" value="@item.Quantity" class="form-control" style="background-color:transparent;" readonly />
+                                                <button type="submit" name="quantity" value="@(item.Quantity + 1)" class="btn btn-sm btn-link text-dark px-2"><i class="fas fa-plus"></i></button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td><strong>$@item.Total.ToString("F2")</strong></td>
+                                    <td>
+                                        <a asp-action="RemoveFromCart" asp-route-productId="@item.ProductId" class="text-danger" style="font-size: 1.2rem;"><i class="fas fa-trash-alt"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-3">
+                    <a asp-controller="Home" asp-action="Catalog" class="btn btn-outline-gold"><i class="fas fa-arrow-left mr-2"></i> Keep Shopping</a>
+                </div>
+            </div>
+
+            <!-- Cart Totals Card -->
+            <div class="col-lg-4">
+                <div class="cart-totals-card">
+                    <h3 class="h5 font-weight-bold mb-4 border-bottom pb-2">Order Summary</h3>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Subtotal</span>
+                        <span>$@Model.Sum(i => i.Total).ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Estimated Tax</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4 border-top pt-3 font-weight-bold">
+                        <span class="text-dark">Grand Total</span>
+                        <span class="text-dark" style="font-size: 1.3rem;">$@Model.Sum(i => i.Total).ToString("F2")</span>
+                    </div>
+
+                    <a asp-action="Checkout" class="btn btn-gold btn-block py-2"><i class="fas fa-credit-card mr-2"></i> Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
